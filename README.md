@@ -40,7 +40,6 @@
 Требуется Python 3.10+.
 
 ```powershell
-cd E:\uchebnayapraktikadefaulttoken
 python -m pip install -r requirements.txt
 python app.py
 ```
