@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Редактирование вида справки' if cert_type else 'Новый вид справки' }}{% endblock %}
+{% block content %}
+<div class="breadcrumbs">
+  <a href="{{ url_for('certificate_types') }}">Виды справок</a>
+  <span>/</span>
+  <span>{{ 'Редактирование' if cert_type else 'Новый вид справки' }}</span>
+</div>
+
+<div class="page-head">
+  <div>
+    <h1>{{ 'Редактирование вида справки' if cert_type else 'Новый вид справки' }}</h1>
+    <p class="muted">Поля, отмеченные *, обязательны для заполнения</p>
+  </div>
+</div>
+
+<form class="card form-card" method="post"
+      action="{{ url_for('certificate_type_edit', type_id=cert_type.id) if cert_type else url_for('certificate_type_new') }}" novalidate>
+  <div class="form-grid">
+    <div class="field col-4">
+      <label for="name">Название вида справки *</label>
+      <input class="input {{ 'invalid' if errors.name }}" id="name" name="name" value="{{ data.name }}" autofocus autocomplete="off">
+      {% if errors.name %}<span class="field-error">{{ errors.name }}</span>{% endif %}
+    </div>
+    <div class="field col-2">
+      <label for="processing_days">Срок изготовления, дней *</label>
+      <input class="input {{ 'invalid' if errors.processing_days }}" id="processing_days" name="processing_days"
+             type="number" min="0" max="365" value="{{ data.processing_days }}">
+      {% if errors.processing_days %}<span class="field-error">{{ errors.processing_days }}</span>{% endif %}
+    </div>
+    <div class="field col-6">
+      <label for="description">Описание</label>
+      <textarea class="input" id="description" name="description" rows="3"
+                placeholder="Краткое описание справки: какие сведения она подтверждает">{{ data.description }}</textarea>
+    </div>
+    <div class="field col-6">
+      <label class="checkbox-label">
+        <input type="checkbox" name="is_active" value="1" {{ 'checked' if data.is_active }}>
+        Доступен для выбора в новых заявках
+      </label>
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <button class="btn btn-primary" type="submit">Сохранить</button>
+    <a class="btn btn-ghost" href="{{ url_for('certificate_types') }}">Отмена</a>
+  </div>
+</form>
+{% endblock %}

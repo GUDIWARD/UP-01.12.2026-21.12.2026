@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Главная{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Обзор системы</h1>
+    <p class="muted">Учёт граждан и заявок на получение справок</p>
+  </div>
+  <div class="actions">
+    <a class="btn btn-outline" href="{{ url_for('citizen_new') }}">Добавить гражданина</a>
+    <a class="btn btn-primary" href="{{ url_for('application_new') }}">Создать заявку</a>
+  </div>
+</div>
+
+<div class="stats-grid">
+  <a class="stat-card" href="{{ url_for('citizens') }}">
+    <span class="stat-label">Граждан в реестре</span>
+    <span class="stat-value">{{ stats.citizens }}</span>
+  </a>
+  <a class="stat-card" href="{{ url_for('applications') }}">
+    <span class="stat-label">Всего заявок</span>
+    <span class="stat-value">{{ stats.applications }}</span>
+  </a>
+  <a class="stat-card stat-card-ready" href="{{ url_for('applications', status='ready') }}">
+    <span class="stat-label">Готовы к выдаче</span>
+    <span class="stat-value">{{ stats.ready }}</span>
+  </a>
+  <a class="stat-card stat-card-issued" href="{{ url_for('applications', status='issued') }}">
+    <span class="stat-label">Справок выдано</span>
+    <span class="stat-value">{{ stats.issued }}</span>
+  </a>
+</div>
+
+<div class="card">
+  <div class="card-head">
+    <h2>Заявки по статусам</h2>
+  </div>
+  <div class="status-row">
+    {% for code in STATUS_ORDER %}
+      <a class="status-chip status-chip-{{ code }}" href="{{ url_for('applications', status=code) }}">
+        <span class="status-chip-name">{{ STATUSES[code] }}</span>
+        <span class="status-chip-count">{{ stats.by_status[code] }}</span>
+      </a>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="two-col">
+  <section class="card">
+    <div class="card-head">
+      <h2>Готовы к выдаче</h2>
+      <a class="link" href="{{ url_for('applications', status='ready') }}">Все заявки</a>
+    </div>
+    {% if ready %}
+      <div class="ready-list">
+        {% for a in ready %}
+          <div class="ready-item">
+            <div>
+              <a class="strong" href="{{ url_for('application_view', application_id=a.id) }}">{{ app_number(a.id, a.created_at) }}</a>
+              <div class="muted small">{{ a.citizen_name }}</div>
+              <div class="small">{{ a.type_name }}</div>
+            </div>
+            <a class="btn btn-success btn-sm" href="{{ url_for('application_view', application_id=a.id) }}">Выдать</a>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="empty">Нет готовых к выдаче справок.</p>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>Последние заявки</h2>
+      <a class="link" href="{{ url_for('applications') }}">Реестр заявок</a>
+    </div>
+    {% if recent %}
+      <div class="table-wrap">
+        <table class="table table-compact">
+          <thead>
+            <tr><th>Заявка</th><th>Гражданин</th><th>Вид справки</th><th>Статус</th></tr>
+          </thead>
+          <tbody>
+            {% for a in recent %}
+              <tr>
+                <td>
+                  <a href="{{ url_for('application_view', application_id=a.id) }}">{{ app_number(a.id, a.created_at) }}</a>
+                  <div class="muted small">{{ a.created_at|fmt_datetime }}</div>
+                </td>
+                <td>{{ a.citizen_name }}</td>
+                <td>{{ a.type_name }}</td>
+                <td><span class="badge badge-{{ a.status }}">{{ STATUSES[a.status] }}</span></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="empty">Заявок пока нет.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

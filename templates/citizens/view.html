@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}{{ full_name(citizen.last_name, citizen.first_name, citizen.middle_name) }}{% endblock %}
+{% block content %}
+<div class="breadcrumbs">
+  <a href="{{ url_for('citizens') }}">Граждане</a>
+  <span>/</span>
+  <span>{{ full_name(citizen.last_name, citizen.first_name) }}</span>
+</div>
+
+<div class="page-head">
+  <div>
+    <h1>{{ full_name(citizen.last_name, citizen.first_name, citizen.middle_name) }}</h1>
+    <p class="muted">
+      Зарегистрирован {{ citizen.created_at|fmt_datetime }}{% if citizen.updated_at %} · обновлено {{ citizen.updated_at|fmt_datetime }}{% endif %}
+    </p>
+  </div>
+  <div class="actions">
+    <a class="btn btn-outline" href="{{ url_for('citizen_edit', citizen_id=citizen.id) }}">Редактировать</a>
+    <a class="btn btn-primary" href="{{ url_for('application_new', citizen_id=citizen.id) }}">Создать заявку</a>
+  </div>
+</div>
+
+<div class="two-col">
+  <section class="card">
+    <div class="card-head"><h2>Личные данные</h2></div>
+    <dl class="details">
+      <dt>Дата рождения</dt>
+      <dd>{{ citizen.birth_date|fmt_date }}</dd>
+      <dt>Паспорт</dt>
+      <dd>{% if citizen.passport_number %}серия {{ citizen.passport_series }}, номер {{ citizen.passport_number }}{% else %}—{% endif %}</dd>
+      <dt>Адрес места жительства</dt>
+      <dd>{{ citizen.address }}</dd>
+      <dt>Телефон</dt>
+      <dd>{{ citizen.phone or '—' }}</dd>
+      <dt>Электронная почта</dt>
+      <dd>{{ citizen.email or '—' }}</dd>
+    </dl>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>Заявки гражданина</h2>
+      <span class="muted small">Всего: {{ applications|length }}</span>
+    </div>
+    {% if applications %}
+      <div class="table-wrap">
+        <table class="table table-compact">
+          <thead>
+            <tr><th>Заявка</th><th>Вид справки</th><th>Статус</th><th></th></tr>
+          </thead>
+          <tbody>
+            {% for a in applications %}
+              <tr>
+                <td>
+                  <a href="{{ url_for('application_view', application_id=a.id) }}">{{ app_number(a.id, a.created_at) }}</a>
+                  <div class="muted small">{{ a.created_at|fmt_datetime }}</div>
+                </td>
+                <td>{{ a.type_name }}</td>
+                <td><span class="badge badge-{{ a.status }}">{{ STATUSES[a.status] }}</span></td>
+                <td class="cell-actions">
+                  <a class="btn btn-sm btn-outline" href="{{ url_for('application_view', application_id=a.id) }}">Открыть</a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="empty">У гражданина пока нет заявок.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

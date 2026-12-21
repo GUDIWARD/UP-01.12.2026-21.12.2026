@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% set number = app_number(application.id, application.created_at) %}
+{% block title %}Заявка {{ number }}{% endblock %}
+{% block content %}
+<div class="breadcrumbs">
+  <a href="{{ url_for('applications') }}">Заявки</a>
+  <span>/</span>
+  <span>{{ number }}</span>
+</div>
+
+<div class="page-head">
+  <div>
+    <h1>{{ number }} <span class="badge badge-{{ application.status }} badge-lg">{{ STATUSES[application.status] }}</span></h1>
+    <p class="muted">Создана {{ application.created_at|fmt_datetime }}</p>
+  </div>
+  <div class="actions">
+    <a class="btn btn-outline" href="{{ url_for('citizen_view', citizen_id=application.citizen_id) }}">Карточка гражданина</a>
+  </div>
+</div>
+
+{% set step_dates = {'new': application.created_at, 'processing': processing_at, 'ready': application.ready_at, 'issued': application.issued_at} %}
+{% set current_idx = STATUS_ORDER.index(application.status) %}
+<ol class="stepper card">
+  {% for code in STATUS_ORDER %}
+    {% set idx = loop.index0 %}
+    <li class="step step-{{ code }} {{ 'step-done' if idx < current_idx else ('step-current' if idx == current_idx else '') }}">
+      <span class="step-dot">{{ loop.index }}</span>
+      <span class="step-label">{{ STATUSES[code] }}</span>
+      <span class="step-date">{% if step_dates[code] %}{{ step_dates[code]|fmt_datetime }}{% endif %}</span>
+    </li>
+  {% endfor %}
+</ol>
+
+<div class="two-col two-col-even">
+  <section class="card">
+    <div class="card-head">
+      <h2>Гражданин</h2>
+      <a class="link" href="{{ url_for('citizen_view', citizen_id=application.citizen_id) }}">Открыть карточку</a>
+    </div>
+    <dl class="details">
+      <dt>ФИО</dt><dd class="strong">{{ application.citizen_name }}</dd>
+      <dt>Дата рождения</dt><dd>{{ application.birth_date|fmt_date }}</dd>
+      <dt>Паспорт</dt>
+      <dd>{% if application.passport_number %}серия {{ application.passport_series }}, номер {{ application.passport_number }}{% else %}—{% endif %}</dd>
+      <dt>Адрес</dt><dd>{{ application.address }}</dd>
+      <dt>Телефон</dt><dd>{{ application.citizen_phone or '—' }}</dd>
+    </dl>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2>Сведения о заявке</h2></div>
+    <dl class="details">
+      <dt>Вид справки</dt><dd class="strong">{{ application.type_name }}</dd>
+      <dt>Срок изготовления</dt><dd>{{ plural(application.processing_days, 'день', 'дня', 'дней') }}</dd>
+      <dt>Цель получения</dt><dd>{{ application.purpose or '—' }}</dd>
+      <dt>Примечание</dt><dd>{{ application.notes or '—' }}</dd>
+      <dt>Принял сотрудник</dt><dd>{{ application.employee_name or '—' }}</dd>
+      {% if application.status == 'issued' %}
+        <dt>Выдана</dt><dd class="strong">{{ application.issued_at|fmt_datetime }}</dd>
+        <dt>Выдал сотрудник</dt><dd>{{ application.issued_by_name or '—' }}</dd>
+      {% endif %}
+    </dl>
+  </section>
+</div>
+
+{% if application.status != 'issued' and not employees %}
+  <p class="notice notice-warning">
+    В справочнике нет сотрудников. <a href="{{ url_for('employee_new') }}">Добавьте сотрудника</a>, чтобы указывать его при смене статуса и регистрации выдачи.
+  </p>
+{% endif %}
+
+{% if application.status in ('new', 'processing') %}
+  {% set is_new = application.status == 'new' %}
+  <section class="card action-card">
+    <div class="card-head"><h2>Действия по заявке</h2></div>
+    <p class="muted">{{ 'Заявка зарегистрирована. Передайте её в работу сотруднику.' if is_new else 'Заявка находится в работе. Отметьте её готовой, когда справка будет подготовлена.' }}</p>
+    <form class="action-form" method="post" action="{{ url_for('application_status', application_id=application.id) }}">
+      <input type="hidden" name="status" value="{{ 'processing' if is_new else 'ready' }}">
+      <select class="input" name="employee_id">
+        <option value="">Сотрудник (необязательно)</option>
+        {% for e in employees %}<option value="{{ e.id }}">{{ e.full_name }} — {{ e.position }}</option>{% endfor %}
+      </select>
+      <button class="btn btn-primary" type="submit">{{ 'Взять в обработку' if is_new else 'Отметить готовой' }}</button>
+    </form>
+  </section>
+{% elif application.status == 'ready' %}
+  <section class="card action-card action-card-success">
+    <div class="card-head"><h2>Выдача справки</h2></div>
+    <p class="muted">Справка готова. Подтвердите факт выдачи — будут зафиксированы дата, время и сотрудник, выдавший справку.</p>
+    <form class="action-form" method="post" action="{{ url_for('application_issue', application_id=application.id) }}">
+      <select class="input" name="employee_id" required>
+        <option value="">Сотрудник, выдавший справку *</option>
+        {% for e in employees %}<option value="{{ e.id }}">{{ e.full_name }} — {{ e.position }}</option>{% endfor %}
+      </select>
+      <input class="input" name="comment" maxlength="300" placeholder="Комментарий (необязательно)">
+      <button class="btn btn-success" type="submit">Зарегистрировать выдачу</button>
+    </form>
+  </section>
+{% else %}
+  <section class="card action-card action-card-issued">
+    <div class="card-head"><h2>Справка выдана</h2></div>
+    <p>
+      Факт выдачи зарегистрирован {{ application.issued_at|fmt_datetime }}.
+      Сотрудник, выдавший справку: <strong>{{ application.issued_by_name or '—' }}</strong>.
+    </p>
+  </section>
+{% endif %}
+
+<section class="card">
+  <div class="card-head">
+    <h2>История заявки</h2>
+    <span class="muted small">Событий: {{ history|length }}</span>
+  </div>
+  <ol class="timeline">
+    {% for h in history %}
+      <li class="timeline-item">
+        <span class="timeline-dot timeline-dot-{{ h.new_status }}"></span>
+        <div class="timeline-body">
+          <div class="timeline-title">
+            {% if h.old_status %}
+              <span class="badge badge-{{ h.old_status }}">{{ STATUSES[h.old_status] }}</span>
+              <span class="arrow">→</span>
+            {% endif %}
+            <span class="badge badge-{{ h.new_status }}">{{ STATUSES[h.new_status] }}</span>
+            <span class="muted small timeline-time">{{ h.changed_at|fmt_datetime }}</span>
+          </div>
+          <div class="timeline-comment">{{ h.comment or 'Статус изменён' }}</div>
+          <div class="muted small">Сотрудник: {{ h.employee_name or 'не указан' }}</div>
+        </div>
+      </li>
+    {% endfor %}
+  </ol>
+</section>
+{% endblock %}

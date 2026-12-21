@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Учёт справок{% endblock %} — Учёт выдачи справок</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <div class="container topbar-inner">
+    <a class="brand" href="{{ url_for('index') }}">
+      <span class="brand-mark">С</span>
+      <span class="brand-text">
+        <strong>Учёт выдачи справок</strong>
+        <small>информационная система</small>
+      </span>
+    </a>
+    <nav class="nav">
+      <a href="{{ url_for('index') }}" class="{{ 'active' if request.endpoint == 'index' }}">Главная</a>
+      <a href="{{ url_for('citizens') }}" class="{{ 'active' if request.endpoint in ('citizens', 'citizen_view', 'citizen_new', 'citizen_edit') }}">Граждане</a>
+      <a href="{{ url_for('applications') }}" class="{{ 'active' if request.endpoint in ('applications', 'application_view', 'application_new') }}">Заявки</a>
+      <a href="{{ url_for('history') }}" class="{{ 'active' if request.endpoint == 'history' }}">История</a>
+      <a href="{{ url_for('certificate_types') }}" class="{{ 'active' if request.endpoint in ('certificate_types', 'certificate_type_new', 'certificate_type_edit') }}">Виды справок</a>
+      <a href="{{ url_for('employees') }}" class="{{ 'active' if request.endpoint in ('employees', 'employee_new', 'employee_edit') }}">Сотрудники</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container page">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flash-stack">
+        {% for category, message in messages %}
+          <div class="flash flash-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="footer">
+  <div class="container">Система учёта выдачи справок населению · учебный проект · {{ current_year }}</div>
+</footer>
+</body>
+</html>

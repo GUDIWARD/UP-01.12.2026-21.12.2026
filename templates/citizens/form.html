@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Редактирование гражданина' if citizen else 'Новый гражданин' }}{% endblock %}
+{% block content %}
+<div class="breadcrumbs">
+  <a href="{{ url_for('citizens') }}">Граждане</a>
+  <span>/</span>
+  {% if citizen %}
+    <a href="{{ url_for('citizen_view', citizen_id=citizen.id) }}">{{ full_name(citizen.last_name, citizen.first_name) }}</a>
+    <span>/</span>
+    <span>Редактирование</span>
+  {% else %}
+    <span>Новый гражданин</span>
+  {% endif %}
+</div>
+
+<div class="page-head">
+  <div>
+    <h1>{{ 'Редактирование данных гражданина' if citizen else 'Новый гражданин' }}</h1>
+    <p class="muted">Поля, отмеченные *, обязательны для заполнения</p>
+  </div>
+</div>
+
+<form class="card form-card" method="post"
+      action="{{ url_for('citizen_edit', citizen_id=citizen.id) if citizen else url_for('citizen_new') }}" novalidate>
+  <div class="form-grid">
+    <div class="field col-2">
+      <label for="last_name">Фамилия *</label>
+      <input class="input {{ 'invalid' if errors.last_name }}" id="last_name" name="last_name"
+             value="{{ data.last_name }}" autocomplete="off" autofocus>
+      {% if errors.last_name %}<span class="field-error">{{ errors.last_name }}</span>{% endif %}
+    </div>
+    <div class="field col-2">
+      <label for="first_name">Имя *</label>
+      <input class="input {{ 'invalid' if errors.first_name }}" id="first_name" name="first_name"
+             value="{{ data.first_name }}" autocomplete="off">
+      {% if errors.first_name %}<span class="field-error">{{ errors.first_name }}</span>{% endif %}
+    </div>
+    <div class="field col-2">
+      <label for="middle_name">Отчество</label>
+      <input class="input" id="middle_name" name="middle_name" value="{{ data.middle_name }}" autocomplete="off">
+    </div>
+
+    <div class="field col-2">
+      <label for="birth_date">Дата рождения</label>
+      <input class="input {{ 'invalid' if errors.birth_date }}" id="birth_date" name="birth_date"
+             type="date" value="{{ data.birth_date }}">
+      {% if errors.birth_date %}<span class="field-error">{{ errors.birth_date }}</span>{% endif %}
+    </div>
+    <div class="field col-2">
+      <label for="phone">Телефон</label>
+      <input class="input {{ 'invalid' if errors.phone }}" id="phone" name="phone"
+             value="{{ data.phone }}" placeholder="+7 (___) ___-__-__" autocomplete="off">
+      {% if errors.phone %}<span class="field-error">{{ errors.phone }}</span>{% endif %}
+    </div>
+    <div class="field col-2">
+      <label for="email">Электронная почта</label>
+      <input class="input {{ 'invalid' if errors.email }}" id="email" name="email" type="email"
+             value="{{ data.email }}" placeholder="name@example.ru" autocomplete="off">
+      {% if errors.email %}<span class="field-error">{{ errors.email }}</span>{% endif %}
+    </div>
+
+    <div class="field col-1">
+      <label for="passport_series">Серия паспорта</label>
+      <input class="input {{ 'invalid' if errors.passport_series }}" id="passport_series" name="passport_series"
+             value="{{ data.passport_series }}" maxlength="4" inputmode="numeric" placeholder="0000" autocomplete="off">
+      {% if errors.passport_series %}<span class="field-error">{{ errors.passport_series }}</span>{% endif %}
+    </div>
+    <div class="field col-1">
+      <label for="passport_number">Номер паспорта</label>
+      <input class="input {{ 'invalid' if errors.passport_number }}" id="passport_number" name="passport_number"
+             value="{{ data.passport_number }}" maxlength="6" inputmode="numeric" placeholder="000000" autocomplete="off">
+      {% if errors.passport_number %}<span class="field-error">{{ errors.passport_number }}</span>{% endif %}
+    </div>
+    <div class="field col-4">
+      <label for="address">Адрес места жительства *</label>
+      <input class="input {{ 'invalid' if errors.address }}" id="address" name="address"
+             value="{{ data.address }}" placeholder="Город, улица, дом, квартира" autocomplete="off">
+      {% if errors.address %}<span class="field-error">{{ errors.address }}</span>{% endif %}
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <button class="btn btn-primary" type="submit">Сохранить</button>
+    <a class="btn btn-ghost" href="{{ url_for('citizen_view', citizen_id=citizen.id) if citizen else url_for('citizens') }}">Отмена</a>
+  </div>
+</form>
+{% endblock %}

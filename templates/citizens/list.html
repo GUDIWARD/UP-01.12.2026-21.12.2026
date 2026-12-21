@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Граждане{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Реестр граждан</h1>
+    <p class="muted">Найдено: {{ citizens|length }}{% if q %} по запросу «{{ q }}»{% endif %}</p>
+  </div>
+  <div class="actions">
+    <a class="btn btn-primary" href="{{ url_for('citizen_new') }}">+ Добавить гражданина</a>
+  </div>
+</div>
+
+<form class="filter-bar" method="get" action="{{ url_for('citizens') }}">
+  <input class="input filter-search" type="search" name="q" value="{{ q }}"
+         placeholder="Поиск по ФИО, адресу, телефону или паспорту">
+  <button class="btn btn-primary" type="submit">Найти</button>
+  {% if q %}<a class="btn btn-ghost" href="{{ url_for('citizens') }}">Сбросить</a>{% endif %}
+</form>
+
+<div class="card">
+  {% if citizens %}
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>ФИО</th>
+            <th>Дата рождения</th>
+            <th>Паспорт</th>
+            <th>Адрес</th>
+            <th>Телефон</th>
+            <th>Заявок</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in citizens %}
+            <tr>
+              <td>
+                <a class="strong" href="{{ url_for('citizen_view', citizen_id=c.id) }}">
+                  {{ full_name(c.last_name, c.first_name, c.middle_name) }}
+                </a>
+                {% if c.email %}<div class="muted small">{{ c.email }}</div>{% endif %}
+              </td>
+              <td class="nowrap">{{ c.birth_date|fmt_date }}</td>
+              <td class="nowrap">{% if c.passport_number %}{{ c.passport_series }} {{ c.passport_number }}{% else %}—{% endif %}</td>
+              <td>{{ c.address }}</td>
+              <td class="nowrap">{{ c.phone or '—' }}</td>
+              <td>{{ c.apps_count }}</td>
+              <td class="cell-actions">
+                <a class="btn btn-sm btn-outline" href="{{ url_for('citizen_view', citizen_id=c.id) }}">Открыть</a>
+                <a class="btn btn-sm btn-ghost" href="{{ url_for('citizen_edit', citizen_id=c.id) }}">Изменить</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="empty">
+      {% if q %}Ничего не найдено. Попробуйте изменить запрос.
+      {% else %}Реестр пуст. <a href="{{ url_for('citizen_new') }}">Добавьте первого гражданина</a>.{% endif %}
+    </p>
+  {% endif %}
+</div>
+{% endblock %}

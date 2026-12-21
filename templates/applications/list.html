@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Заявки{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Реестр заявок</h1>
+    <p class="muted">Все заявки на получение справок и их статусы</p>
+  </div>
+  <div class="actions">
+    <a class="btn btn-primary" href="{{ url_for('application_new') }}">+ Создать заявку</a>
+  </div>
+</div>
+
+<form class="filter-bar" method="get" action="{{ url_for('applications') }}">
+  <input class="input filter-search" type="search" name="q" value="{{ q }}"
+         placeholder="Поиск: номер заявки, ФИО гражданина, вид справки">
+  <select class="input filter-select" name="status">
+    <option value="">Все статусы</option>
+    {% for code in STATUS_ORDER %}
+      <option value="{{ code }}" {{ 'selected' if status == code }}>{{ STATUSES[code] }}</option>
+    {% endfor %}
+  </select>
+  <select class="input filter-select" name="type">
+    <option value="">Все виды справок</option>
+    {% for t in types %}
+      <option value="{{ t.id }}" {{ 'selected' if type_id == t.id|string }}>{{ t.name }}</option>
+    {% endfor %}
+  </select>
+  <button class="btn btn-primary" type="submit">Применить</button>
+  {% if q or status or type_id %}<a class="btn btn-ghost" href="{{ url_for('applications') }}">Сбросить</a>{% endif %}
+</form>
+
+<div class="card">
+  <div class="card-head">
+    <span class="muted small">Найдено заявок: {{ applications|length }}</span>
+  </div>
+  {% if applications %}
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Заявка</th><th>Гражданин</th><th>Вид справки</th><th>Принял</th>
+            <th>Статус</th><th>Выдана</th><th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in applications %}
+            <tr>
+              <td>
+                <a class="strong" href="{{ url_for('application_view', application_id=a.id) }}">{{ app_number(a.id, a.created_at) }}</a>
+                <div class="muted small">{{ a.created_at|fmt_datetime }}</div>
+              </td>
+              <td>{{ a.citizen_name }}</td>
+              <td>{{ a.type_name }}</td>
+              <td>{{ a.employee_name or '—' }}</td>
+              <td><span class="badge badge-{{ a.status }}">{{ STATUSES[a.status] }}</span></td>
+              <td class="nowrap">{{ a.issued_at|fmt_datetime if a.issued_at else '—' }}</td>
+              <td class="cell-actions">
+                <a class="btn btn-sm btn-outline" href="{{ url_for('application_view', application_id=a.id) }}">Открыть</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="empty">
+      {% if q or status or type_id %}По заданным условиям заявок не найдено.
+      {% else %}Заявок пока нет. <a href="{{ url_for('application_new') }}">Создайте первую заявку</a>.{% endif %}
+    </p>
+  {% endif %}
+</div>
+{% endblock %}

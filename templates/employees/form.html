@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Редактирование сотрудника' if employee else 'Новый сотрудник' }}{% endblock %}
+{% block content %}
+<div class="breadcrumbs">
+  <a href="{{ url_for('employees') }}">Сотрудники</a>
+  <span>/</span>
+  <span>{{ 'Редактирование' if employee else 'Новый сотрудник' }}</span>
+</div>
+
+<div class="page-head">
+  <div>
+    <h1>{{ 'Редактирование данных сотрудника' if employee else 'Новый сотрудник' }}</h1>
+    <p class="muted">Поля, отмеченные *, обязательны для заполнения</p>
+  </div>
+</div>
+
+<form class="card form-card" method="post"
+      action="{{ url_for('employee_edit', employee_id=employee.id) if employee else url_for('employee_new') }}" novalidate>
+  <div class="form-grid">
+    <div class="field col-4">
+      <label for="full_name">ФИО сотрудника *</label>
+      <input class="input {{ 'invalid' if errors.full_name }}" id="full_name" name="full_name"
+             value="{{ data.full_name }}" placeholder="Иванов Иван Иванович" autofocus autocomplete="off">
+      {% if errors.full_name %}<span class="field-error">{{ errors.full_name }}</span>{% endif %}
+    </div>
+    <div class="field col-2">
+      <label for="position">Должность *</label>
+      <input class="input {{ 'invalid' if errors.position }}" id="position" name="position"
+             value="{{ data.position }}" placeholder="Специалист" autocomplete="off">
+      {% if errors.position %}<span class="field-error">{{ errors.position }}</span>{% endif %}
+    </div>
+    <div class="field col-2">
+      <label for="phone">Телефон</label>
+      <input class="input {{ 'invalid' if errors.phone }}" id="phone" name="phone"
+             value="{{ data.phone }}" placeholder="+7 (___) ___-__-__" autocomplete="off">
+      {% if errors.phone %}<span class="field-error">{{ errors.phone }}</span>{% endif %}
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <button class="btn btn-primary" type="submit">Сохранить</button>
+    <a class="btn btn-ghost" href="{{ url_for('employees') }}">Отмена</a>
+  </div>
+</form>
+{% endblock %}

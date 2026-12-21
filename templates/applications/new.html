@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Новая заявка{% endblock %}
+{% block content %}
+<div class="breadcrumbs">
+  <a href="{{ url_for('applications') }}">Заявки</a>
+  <span>/</span>
+  <span>Новая заявка</span>
+</div>
+
+<div class="page-head">
+  <div>
+    <h1>Создание заявки</h1>
+    <p class="muted">Выберите гражданина и вид справки, заполните дополнительные сведения</p>
+  </div>
+</div>
+
+{% if not citizens %}
+  <div class="card">
+    <p class="empty">В реестре нет граждан. <a href="{{ url_for('citizen_new') }}">Добавьте гражданина</a>, чтобы создать заявку.</p>
+  </div>
+{% elif not types %}
+  <div class="card">
+    <p class="empty">Нет доступных видов справок. <a href="{{ url_for('certificate_type_new') }}">Добавьте вид справки</a> или включите существующий в справочнике.</p>
+  </div>
+{% else %}
+  <form class="form-card" method="post" action="{{ url_for('application_new') }}" novalidate>
+    <section class="card">
+      <div class="card-head"><h2>1. Гражданин</h2></div>
+      <div class="field col-4">
+        <label for="citizen_id">Кто обращается за справкой *</label>
+        <select class="input {{ 'invalid' if errors.citizen_id }}" id="citizen_id" name="citizen_id">
+          <option value="">— выберите гражданина —</option>
+          {% for c in citizens %}
+            <option value="{{ c.id }}" {{ 'selected' if data.citizen_id == c.id|string }}>
+              {{ full_name(c.last_name, c.first_name, c.middle_name) }}
+            </option>
+          {% endfor %}
+        </select>
+        {% if errors.citizen_id %}<span class="field-error">{{ errors.citizen_id }}</span>{% endif %}
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>2. Вид справки</h2></div>
+      {% if errors.certificate_type_id %}<p class="field-error">{{ errors.certificate_type_id }}</p>{% endif %}
+      <div class="type-options">
+        {% for t in types %}
+          <label class="type-option">
+            <input type="radio" name="certificate_type_id" value="{{ t.id }}"
+                   {{ 'checked' if data.certificate_type_id == t.id|string }}>
+            <span class="type-option-body">
+              <span class="type-option-name">{{ t.name }}</span>
+              {% if t.description %}<span class="type-option-desc">{{ t.description }}</span>{% endif %}
+              <span class="type-option-meta">Срок изготовления: {{ plural(t.processing_days, 'день', 'дня', 'дней') }}</span>
+            </span>
+          </label>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>3. Дополнительные сведения</h2></div>
+      <div class="form-grid">
+        <div class="field col-6">
+          <label for="purpose">Цель получения справки</label>
+          <textarea class="input {{ 'invalid' if errors.purpose }}" id="purpose" name="purpose" rows="2"
+                    maxlength="300" placeholder="Например: для оформления ежемесячного пособия">{{ data.purpose }}</textarea>
+          {% if errors.purpose %}<span class="field-error">{{ errors.purpose }}</span>{% endif %}
+        </div>
+        <div class="field col-3">
+          <label for="employee_id">Сотрудник, принявший заявку</label>
+          <select class="input {{ 'invalid' if errors.employee_id }}" id="employee_id" name="employee_id">
+            <option value="">— не указан —</option>
+            {% for e in employees %}
+              <option value="{{ e.id }}" {{ 'selected' if data.employee_id == e.id|string }}>{{ e.full_name }} ({{ e.position }})</option>
+            {% endfor %}
+          </select>
+          {% if errors.employee_id %}<span class="field-error">{{ errors.employee_id }}</span>{% endif %}
+        </div>
+        <div class="field col-3">
+          <label for="notes">Примечание</label>
+          <input class="input {{ 'invalid' if errors.notes }}" id="notes" name="notes" value="{{ data.notes }}"
+                 maxlength="300" placeholder="Необязательно">
+          {% if errors.notes %}<span class="field-error">{{ errors.notes }}</span>{% endif %}
+        </div>
+      </div>
+    </section>
+
+    <div class="form-actions form-actions-bar">
+      <button class="btn btn-primary" type="submit">Создать заявку</button>
+      <a class="btn btn-ghost" href="{{ url_for('applications') }}">Отмена</a>
+    </div>
+  </form>
+{% endif %}
+{% endblock %}

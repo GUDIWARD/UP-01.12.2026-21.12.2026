@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}История заявок{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>История заявок</h1>
+    <p class="muted">Журнал всех событий: создание заявок и изменение их статусов</p>
+  </div>
+</div>
+
+<div class="card">
+  {% if events %}
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Дата и время</th><th>Заявка</th><th>Гражданин</th>
+            <th>Изменение статуса</th><th>Сотрудник</th><th>Комментарий</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for h in events %}
+            <tr>
+              <td class="nowrap">{{ h.changed_at|fmt_datetime }}</td>
+              <td>
+                <a class="strong" href="{{ url_for('application_view', application_id=h.application_id) }}">{{ app_number(h.application_id, h.app_created_at) }}</a>
+                <div class="muted small">{{ h.type_name }}</div>
+              </td>
+              <td>{{ h.citizen_name }}</td>
+              <td class="nowrap">
+                {% if h.old_status %}
+                  <span class="badge badge-{{ h.old_status }}">{{ STATUSES[h.old_status] }}</span>
+                  <span class="arrow">→</span>
+                {% endif %}
+                <span class="badge badge-{{ h.new_status }}">{{ STATUSES[h.new_status] }}</span>
+              </td>
+              <td>{{ h.employee_name or '—' }}</td>
+              <td>{{ h.comment or '—' }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="empty">Событий пока нет.</p>
+  {% endif %}
+</div>
+{% endblock %}

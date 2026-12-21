@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Виды справок{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Виды справок</h1>
+    <p class="muted">Справочник типов справок, доступных для оформления заявок</p>
+  </div>
+  <div class="actions">
+    <a class="btn btn-primary" href="{{ url_for('certificate_type_new') }}">+ Добавить вид справки</a>
+  </div>
+</div>
+
+<div class="card">
+  {% if types %}
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr><th>Название</th><th>Срок изготовления</th><th>Используется</th><th>Заявок</th><th></th></tr>
+        </thead>
+        <tbody>
+          {% for t in types %}
+            <tr>
+              <td>
+                <div class="strong">{{ t.name }}</div>
+                {% if t.description %}<div class="muted small">{{ t.description }}</div>{% endif %}
+              </td>
+              <td class="nowrap">{{ plural(t.processing_days, 'день', 'дня', 'дней') }}</td>
+              <td>
+                {% if t.is_active %}<span class="badge badge-active">Активен</span>
+                {% else %}<span class="badge badge-muted">Не используется</span>{% endif %}
+              </td>
+              <td>{{ t.apps_count }}</td>
+              <td class="cell-actions">
+                <a class="btn btn-sm btn-outline" href="{{ url_for('certificate_type_edit', type_id=t.id) }}">Изменить</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="empty">Справочник пуст. <a href="{{ url_for('certificate_type_new') }}">Добавьте первый вид справки</a>.</p>
+  {% endif %}
+</div>
+{% endblock %}
